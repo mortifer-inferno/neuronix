@@ -1,0 +1,1942 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEURONIX — Robotics Systems</title>
+
+<meta
+  name="description"
+  content="Neuronix — intelligent robotics systems for automation, logistics, inspection and precision manufacturing."
+>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #05070a;
+  --ink: #e9eef2;
+  --muted: #87929b;
+  --line: rgba(255,255,255,.11);
+  --accent: #8ff7d3;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+}
+
+/* =========================================================
+   CINEMATIC OVERLAY
+========================================================= */
+
+.noise,
+.vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.noise {
+  opacity: .045;
+
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+}
+
+.vignette {
+  background:
+    radial-gradient(
+      circle at 50% 45%,
+      transparent 35%,
+      rgba(0,0,0,.72) 100%
+    );
+}
+
+/* =========================================================
+   UI
+========================================================= */
+
+.ui {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* NAV */
+
+.nav {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+
+  padding: 28px 4vw;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  border-bottom: 1px solid var(--line);
+
+  background:
+    linear-gradient(
+      #05070acc,
+      transparent
+    );
+}
+
+.logo {
+  font-weight: 700;
+  letter-spacing: .22em;
+  font-size: 14px;
+}
+
+.logo i {
+  display: inline-block;
+
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+
+  background: var(--accent);
+
+  margin-right: 10px;
+
+  box-shadow:
+    0 0 18px var(--accent);
+}
+
+.status {
+  font-size: 10px;
+  letter-spacing: .2em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.status b {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* =========================================================
+   SCROLL PROGRESS
+========================================================= */
+
+.progress {
+  position: absolute;
+
+  left: 4vw;
+  top: 50%;
+
+  width: 2px;
+  height: 130px;
+
+  background: var(--line);
+
+  transform: translateY(-50%);
+}
+
+.progress i {
+  display: block;
+
+  width: 100%;
+  height: 0;
+
+  background: var(--accent);
+
+  box-shadow:
+    0 0 12px var(--accent);
+}
+
+/* =========================================================
+   HERO
+========================================================= */
+
+.hero {
+  position: absolute;
+
+  left: 8vw;
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  max-width: 650px;
+}
+
+.eyebrow {
+  font-size: 11px;
+
+  letter-spacing: .3em;
+
+  color: var(--accent);
+
+  text-transform: uppercase;
+
+  margin-bottom: 22px;
+}
+
+.hero h1 {
+  font-size: clamp(58px, 10vw, 148px);
+
+  line-height: .8;
+
+  letter-spacing: -.075em;
+
+  margin: 0;
+}
+
+.hero h1 span {
+  display: block;
+
+  color: transparent;
+
+  -webkit-text-stroke:
+    1px rgba(233,238,242,.42);
+}
+
+.hero p {
+  max-width: 460px;
+
+  color: #a8b1b8;
+
+  line-height: 1.7;
+
+  margin: 34px 0 0;
+
+  font-size: 15px;
+}
+
+/* =========================================================
+   CHAPTERS
+========================================================= */
+
+.chapter {
+  position: absolute;
+
+  right: 5vw;
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  width: 280px;
+
+  opacity: 0;
+}
+
+.chapter .num {
+  font-size: 10px;
+
+  color: var(--accent);
+
+  letter-spacing: .25em;
+}
+
+.chapter h2 {
+  font-size: 32px;
+
+  line-height: 1;
+
+  margin: 13px 0;
+}
+
+.chapter p {
+  font-size: 12px;
+
+  color: #8e989f;
+
+  line-height: 1.7;
+}
+
+.tag {
+  display: inline-block;
+
+  margin-top: 13px;
+
+  border: 1px solid var(--line);
+
+  padding: 7px 10px;
+
+  font-size: 9px;
+
+  letter-spacing: .15em;
+
+  color: #b9c3c9;
+}
+
+/* =========================================================
+   FLOATING SERVICE CARDS
+========================================================= */
+
+.card {
+  position: absolute;
+
+  width: 230px;
+
+  border: 1px solid var(--line);
+
+  background:
+    rgba(5,7,10,.56);
+
+  backdrop-filter: blur(14px);
+
+  padding: 17px;
+
+  opacity: 0;
+}
+
+.card small {
+  display: block;
+
+  color: var(--accent);
+
+  font-size: 8px;
+
+  letter-spacing: .22em;
+
+  margin-bottom: 9px;
+}
+
+.card strong {
+  font-size: 14px;
+}
+
+.card p {
+  font-size: 10px;
+
+  line-height: 1.6;
+
+  color: #89949c;
+
+  margin: 8px 0 0;
+}
+
+.c1 {
+  left: 7vw;
+  top: 26%;
+}
+
+.c2 {
+  right: 7vw;
+  top: 70%;
+}
+
+/* =========================================================
+   CTA
+========================================================= */
+
+.cta {
+  position: absolute;
+
+  right: 5vw;
+  bottom: 34px;
+
+  border:
+    1px solid rgba(143,247,211,.35);
+
+  padding: 12px 15px;
+
+  color: var(--ink);
+
+  font-size: 10px;
+
+  letter-spacing: .14em;
+
+  text-transform: uppercase;
+
+  background:
+    rgba(5,7,10,.4);
+}
+
+/* =========================================================
+   SCROLL INDICATOR
+========================================================= */
+
+.scroll {
+  position: absolute;
+
+  bottom: 34px;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  font-size: 9px;
+
+  letter-spacing: .28em;
+
+  color: #707a82;
+
+  text-transform: uppercase;
+}
+
+.scroll:after {
+  content: "";
+
+  display: block;
+
+  width: 1px;
+  height: 35px;
+
+  background:
+    linear-gradient(
+      var(--accent),
+      transparent
+    );
+
+  margin: 10px auto 0;
+}
+
+/* =========================================================
+   SCROLL SPACE
+========================================================= */
+
+.spacer {
+  height: 500vh;
+
+  position: relative;
+
+  z-index: 1;
+}
+
+.section {
+  height: 100vh;
+
+  position: relative;
+}
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.footer {
+  height: 100vh;
+
+  display: flex;
+
+  align-items: flex-end;
+
+  padding: 7vw;
+
+  position: relative;
+
+  z-index: 4;
+}
+
+.footer h3 {
+  font-size: clamp(48px,8vw,110px);
+
+  letter-spacing: -.06em;
+
+  line-height: .85;
+
+  margin: 0;
+}
+
+.footer p {
+  color: var(--muted);
+
+  max-width: 470px;
+
+  line-height: 1.7;
+}
+
+.credits {
+  position: absolute;
+
+  bottom: 30px;
+  right: 4vw;
+
+  font-size: 10px;
+
+  color: #68727a;
+}
+
+.credits a {
+  color: var(--accent);
+
+  text-decoration: none;
+}
+
+.credits a:hover {
+  text-decoration: underline;
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media(max-width:700px) {
+
+  .hero {
+    left: 10vw;
+  }
+
+  .chapter {
+    right: 10vw;
+    width: 220px;
+  }
+
+  .card {
+    display: none;
+  }
+
+  .status {
+    display: none;
+  }
+
+  .progress {
+    left: 5vw;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- =======================================================
+     THREE.JS CANVAS
+======================================================== -->
+
+<canvas id="webgl"></canvas>
+
+<div class="noise"></div>
+<div class="vignette"></div>
+
+
+<!-- =======================================================
+     UI
+======================================================== -->
+
+<div class="ui">
+
+  <!-- NAV -->
+
+  <header class="nav">
+
+    <div class="logo">
+      <i></i>
+      NEURONIX
+    </div>
+
+    <div class="status">
+      SYSTEM STATUS
+      <b>● ONLINE</b>
+    </div>
+
+  </header>
+
+
+  <!-- PROGRESS -->
+
+  <div class="progress">
+    <i id="bar"></i>
+  </div>
+
+
+  <!-- HERO -->
+
+  <section class="hero" id="hero">
+
+    <div class="eyebrow">
+      Autonomous robotics / 01
+    </div>
+
+    <h1>
+      BUILT
+      <br>
+      <span>TO MOVE.</span>
+    </h1>
+
+    <p>
+      Neuronix engineers intelligent robotic systems
+      that perceive, decide and execute — from precision
+      manufacturing to autonomous logistics.
+    </p>
+
+  </section>
+
+
+  <!-- CHAPTER 01 -->
+
+  <section class="chapter" id="ch1">
+
+    <div class="num">
+      02 / PERCEPTION
+    </div>
+
+    <h2>
+      See the
+      <br>
+      environment.
+    </h2>
+
+    <p>
+      Computer vision and sensor fusion turn raw
+      surroundings into a live spatial model.
+    </p>
+
+    <span class="tag">
+      VISION CORE
+    </span>
+
+  </section>
+
+
+  <!-- CHAPTER 02 -->
+
+  <section class="chapter" id="ch2">
+
+    <div class="num">
+      03 / MOTION
+    </div>
+
+    <h2>
+      Move with
+      <br>
+      precision.
+    </h2>
+
+    <p>
+      Adaptive control keeps every joint, wheel and
+      actuator coordinated under changing conditions.
+    </p>
+
+    <span class="tag">
+      MOTION ENGINE
+    </span>
+
+  </section>
+
+
+  <!-- CHAPTER 03 -->
+
+  <section class="chapter" id="ch3">
+
+    <div class="num">
+      04 / AUTONOMY
+    </div>
+
+    <h2>
+      Act without
+      <br>
+      waiting.
+    </h2>
+
+    <p>
+      Mission planning, safety logic and edge intelligence
+      turn robotics into dependable infrastructure.
+    </p>
+
+    <span class="tag">
+      AUTONOMY OS
+    </span>
+
+  </section>
+
+
+  <!-- FLOATING CARD -->
+
+  <div class="card c1" id="card1">
+
+    <small>
+      ROBOTICS / 01
+    </small>
+
+    <strong>
+      Vision inspection
+    </strong>
+
+    <p>
+      Micron-level anomaly detection for production lines.
+    </p>
+
+  </div>
+
+
+  <!-- FLOATING CARD -->
+
+  <div class="card c2" id="card2">
+
+    <small>
+      ROBOTICS / 02
+    </small>
+
+    <strong>
+      Autonomous handling
+    </strong>
+
+    <p>
+      Fleet coordination for warehouses and industrial sites.
+    </p>
+
+  </div>
+
+
+  <!-- CTA -->
+
+  <div class="cta">
+    SCROLL TO EXPLORE ↓
+  </div>
+
+
+  <!-- SCROLL -->
+
+  <div class="scroll">
+    Scroll
+  </div>
+
+</div>
+
+
+<!-- =======================================================
+     SCROLL SECTIONS
+======================================================== -->
+
+<div class="spacer">
+
+  <div class="section"></div>
+
+  <div class="section"></div>
+
+  <div class="section"></div>
+
+  <div class="section"></div>
+
+  <div class="section"></div>
+
+</div>
+
+
+<!-- =======================================================
+     FOOTER
+======================================================== -->
+
+<footer class="footer">
+
+  <div>
+
+    <div class="eyebrow">
+      Neuronix systems
+    </div>
+
+    <h3>
+      THE NEXT
+      <br>
+      WORKFORCE.
+    </h3>
+
+    <p>
+      Robotics designed around the way people actually
+      work: safer, faster, measurable.
+    </p>
+
+  </div>
+
+
+  <!-- YOUR CREDIT -->
+
+  <div class="credits">
+
+    Crafted by
+
+    <a
+      href="https://mortifer-inferno.github.io/Portfolio"
+      target="_blank"
+      rel="noopener"
+    >
+      MORTIFER ↗
+    </a>
+
+  </div>
+
+</footer>
+
+
+<!-- =======================================================
+     THREE.JS IMPORT MAP
+======================================================== -->
+
+<script type="importmap">
+
+{
+  "imports": {
+    "three":
+      "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+
+    "three/addons/":
+      "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+
+</script>
+
+
+<!-- =======================================================
+     THREE.JS
+======================================================== -->
+
+<script type="module">
+
+import * as THREE from "three";
+
+import {
+  EffectComposer
+}
+from
+  "three/addons/postprocessing/EffectComposer.js";
+
+import {
+  RenderPass
+}
+from
+  "three/addons/postprocessing/RenderPass.js";
+
+import {
+  UnrealBloomPass
+}
+from
+  "three/addons/postprocessing/UnrealBloomPass.js";
+
+
+/* =========================================================
+   SCENE
+========================================================= */
+
+const scene =
+  new THREE.Scene();
+
+scene.background =
+  new THREE.Color(0x05070a);
+
+scene.fog =
+  new THREE.FogExp2(
+    0x05070a,
+    .018
+  );
+
+
+/* =========================================================
+   CAMERA
+========================================================= */
+
+const camera =
+  new THREE.PerspectiveCamera(
+    55,
+    innerWidth / innerHeight,
+    .1,
+    500
+  );
+
+camera.position.set(
+  0,
+  1.2,
+  14
+);
+
+
+/* =========================================================
+   RENDERER
+========================================================= */
+
+const renderer =
+  new THREE.WebGLRenderer({
+
+    canvas:
+      document.querySelector("#webgl"),
+
+    antialias: true
+
+  });
+
+renderer.setPixelRatio(
+  Math.min(
+    devicePixelRatio,
+    2
+  )
+);
+
+renderer.setSize(
+  innerWidth,
+  innerHeight
+);
+
+renderer.outputColorSpace =
+  THREE.SRGBColorSpace;
+
+
+/* =========================================================
+   POST PROCESSING
+========================================================= */
+
+const composer =
+  new EffectComposer(
+    renderer
+  );
+
+composer.addPass(
+  new RenderPass(
+    scene,
+    camera
+  )
+);
+
+
+const bloom =
+  new UnrealBloomPass(
+
+    new THREE.Vector2(
+      innerWidth,
+      innerHeight
+    ),
+
+    1.25,
+    .8,
+    .12
+  );
+
+composer.addPass(
+  bloom
+);
+
+
+/* =========================================================
+   COLORS
+========================================================= */
+
+const accent =
+  new THREE.Color(
+    0x8ff7d3
+  );
+
+const white =
+  new THREE.Color(
+    0xdce7ec
+  );
+
+
+/* =========================================================
+   LIGHTING
+========================================================= */
+
+scene.add(
+
+  new THREE.HemisphereLight(
+    0x8ff7d3,
+    0x07090c,
+    1.0
+  )
+
+);
+
+
+const key =
+  new THREE.DirectionalLight(
+    0xffffff,
+    3
+  );
+
+key.position.set(
+  5,
+  8,
+  8
+);
+
+scene.add(
+  key
+);
+
+
+/* =========================================================
+   WORLD
+========================================================= */
+
+const world =
+  new THREE.Group();
+
+scene.add(
+  world
+);
+
+
+/* =========================================================
+   GRID
+========================================================= */
+
+const grid =
+  new THREE.GridHelper(
+    100,
+    50,
+    0x19312e,
+    0x0b1717
+  );
+
+grid.position.y =
+  -3;
+
+grid.position.z =
+  -30;
+
+world.add(
+  grid
+);
+
+
+/* =========================================================
+   MATERIAL HELPER
+========================================================= */
+
+function mat(
+  color,
+  metal = .7,
+  rough = .28
+) {
+
+  return new THREE.MeshStandardMaterial({
+
+    color,
+
+    metalness:
+      metal,
+
+    roughness:
+      rough
+
+  });
+
+}
+
+
+/* =========================================================
+   ROBOT
+========================================================= */
+
+const robot =
+  new THREE.Group();
+
+robot.position.set(
+  0,
+  -1.2,
+  -12
+);
+
+world.add(
+  robot
+);
+
+
+/* =========================================================
+   ROBOT BASE
+========================================================= */
+
+const base =
+  new THREE.Mesh(
+
+    new THREE.CylinderGeometry(
+      2.0,
+      2.2,
+      .8,
+      48
+    ),
+
+    mat(
+      0x182126
+    )
+
+  );
+
+base.position.y =
+  .2;
+
+robot.add(
+  base
+);
+
+
+/* =========================================================
+   ROBOT GLOW RING
+========================================================= */
+
+const ring =
+  new THREE.Mesh(
+
+    new THREE.TorusGeometry(
+      1.6,
+      .09,
+      12,
+      64
+    ),
+
+    new THREE.MeshBasicMaterial({
+
+      color:
+        accent,
+
+      transparent:
+        true,
+
+      opacity:
+        .8
+
+    })
+
+  );
+
+ring.rotation.x =
+  Math.PI / 2;
+
+ring.position.y =
+  .62;
+
+robot.add(
+  ring
+);
+
+
+/* =========================================================
+   ROBOT ARM SEGMENT
+========================================================= */
+
+function segment(
+  length,
+  radius = .48
+) {
+
+  const group =
+    new THREE.Group();
+
+
+  const body =
+    new THREE.Mesh(
+
+      new THREE.BoxGeometry(
+        radius,
+        length,
+        radius
+      ),
+
+      mat(
+        0x2a353b
+      )
+
+    );
+
+  body.position.y =
+    length / 2;
+
+  group.add(
+    body
+  );
+
+
+  const glow =
+    new THREE.Mesh(
+
+      new THREE.BoxGeometry(
+        .08,
+        length * .75,
+        .08
+      ),
+
+      new THREE.MeshBasicMaterial({
+
+        color:
+          accent
+
+      })
+
+    );
+
+  glow.position.set(
+    radius * .48,
+    length / 2,
+    0
+  );
+
+  group.add(
+    glow
+  );
+
+
+  return group;
+
+}
+
+
+/* =========================================================
+   FIRST ARM
+========================================================= */
+
+const arm1 =
+  new THREE.Group();
+
+arm1.position.y =
+  .65;
+
+robot.add(
+  arm1
+);
+
+
+const s1 =
+  segment(
+    4,
+    .85
+  );
+
+arm1.add(
+  s1
+);
+
+
+/* =========================================================
+   SECOND ARM
+========================================================= */
+
+const arm2 =
+  new THREE.Group();
+
+arm2.position.y =
+  3.8;
+
+arm2.rotation.z =
+  -.7;
+
+arm1.add(
+  arm2
+);
+
+
+const s2 =
+  segment(
+    3.4,
+    .68
+  );
+
+arm2.add(
+  s2
+);
+
+
+/* =========================================================
+   WRIST
+========================================================= */
+
+const wrist =
+  new THREE.Group();
+
+wrist.position.y =
+  3.2;
+
+wrist.rotation.z =
+  .9;
+
+arm2.add(
+  wrist
+);
+
+
+/* =========================================================
+   CLAW
+========================================================= */
+
+const claw =
+  new THREE.Mesh(
+
+    new THREE.BoxGeometry(
+      .9,
+      .65,
+      1.5
+    ),
+
+    mat(
+      0x3b474d
+    )
+
+  );
+
+claw.position.y =
+  .35;
+
+wrist.add(
+  claw
+);
+
+
+/* =========================================================
+   CLAW FINGERS
+========================================================= */
+
+for (
+  let x of [-.38, .38]
+) {
+
+  const finger =
+    new THREE.Mesh(
+
+      new THREE.BoxGeometry(
+        .12,
+        .9,
+        .28
+      ),
+
+      mat(
+        0x9ba8ad
+      )
+
+    );
+
+  finger.position.set(
+    x,
+    .85,
+    0
+  );
+
+  finger.rotation.z =
+    x > 0
+      ? .25
+      : -.25;
+
+  claw.add(
+    finger
+  );
+
+}
+
+
+/* =========================================================
+   TELEMETRY RINGS
+========================================================= */
+
+const rings =
+  new THREE.Group();
+
+world.add(
+  rings
+);
+
+
+for (
+  let i = 0;
+  i < 34;
+  i++
+) {
+
+  const r =
+    1.5 +
+    i * .42;
+
+
+  const tor =
+    new THREE.Mesh(
+
+      new THREE.TorusGeometry(
+        r,
+        .012,
+        6,
+        96
+      ),
+
+      new THREE.MeshBasicMaterial({
+
+        color:
+          i % 3 === 0
+            ? accent
+            : 0x31534c,
+
+        transparent:
+          true,
+
+        opacity:
+          .28
+
+      })
+
+    );
+
+
+  tor.rotation.x =
+    Math.PI / 2;
+
+
+  tor.position.z =
+    -5 -
+    i * 1.35;
+
+
+  rings.add(
+    tor
+  );
+
+}
+
+
+/* =========================================================
+   PARTICLES
+========================================================= */
+
+const particles =
+  new THREE.BufferGeometry();
+
+const N =
+  3000;
+
+const pos =
+  new Float32Array(
+    N * 3
+  );
+
+
+for (
+  let i = 0;
+  i < N;
+  i++
+) {
+
+  pos[i * 3] =
+    (Math.random() - .5) * 55;
+
+  pos[i * 3 + 1] =
+    (Math.random() - .5) * 30;
+
+  pos[i * 3 + 2] =
+    -Math.random() * 110 + 10;
+
+}
+
+
+particles.setAttribute(
+
+  "position",
+
+  new THREE.BufferAttribute(
+    pos,
+    3
+  )
+
+);
+
+
+const pmat =
+  new THREE.PointsMaterial({
+
+    color:
+      0x8ff7d3,
+
+    size:
+      .025,
+
+    transparent:
+      true,
+
+    opacity:
+      .45
+
+  });
+
+
+scene.add(
+
+  new THREE.Points(
+    particles,
+    pmat
+  )
+
+);
+
+
+/* =========================================================
+   INDUSTRIAL DATA NODES
+========================================================= */
+
+const nodes =
+  new THREE.Group();
+
+world.add(
+  nodes
+);
+
+
+for (
+  let i = 0;
+  i < 75;
+  i++
+) {
+
+  const g =
+    new THREE.Group();
+
+
+  const h =
+    .4 +
+    Math.random() * 3.5;
+
+
+  const m =
+    new THREE.Mesh(
+
+      new THREE.BoxGeometry(
+        .18,
+        .18,
+        h
+      ),
+
+      new THREE.MeshBasicMaterial({
+
+        color:
+          0x345a52,
+
+        transparent:
+          true,
+
+        opacity:
+          .4
+
+      })
+
+    );
+
+
+  m.position.y =
+    h / 2;
+
+
+  g.add(
+    m
+  );
+
+
+  g.position.set(
+
+    (Math.random() - .5) * 30,
+
+    -3,
+
+    (Math.random() - .5) * 75 - 8
+
+  );
+
+
+  nodes.add(
+    g
+  );
+
+}
+
+
+/* =========================================================
+   SCROLL STATE
+========================================================= */
+
+let target = 0;
+
+let scroll = 0;
+
+let mouseX = 0;
+
+let mouseY = 0;
+
+
+/* =========================================================
+   SCROLL EVENT
+========================================================= */
+
+addEventListener(
+  "scroll",
+  () => {
+
+    target =
+      scrollY /
+      (
+        document.documentElement.scrollHeight -
+        innerHeight
+      );
+
+  }
+);
+
+
+/* =========================================================
+   MOUSE
+========================================================= */
+
+addEventListener(
+  "pointermove",
+  event => {
+
+    mouseX =
+      event.clientX /
+      innerWidth -
+      .5;
+
+    mouseY =
+      event.clientY /
+      innerHeight -
+      .5;
+
+  }
+);
+
+
+/* =========================================================
+   UI HELPERS
+========================================================= */
+
+function show(
+  element,
+  amount
+) {
+
+  element.style.opacity =
+    amount;
+
+}
+
+
+/* =========================================================
+   ANIMATION LOOP
+========================================================= */
+
+function tick() {
+
+  requestAnimationFrame(
+    tick
+  );
+
+
+  /* Smooth scrolling */
+
+  scroll +=
+    (
+      target -
+      scroll
+    ) * .075;
+
+
+  const t =
+    scroll;
+
+
+  const ease =
+    t * t *
+    (3 - 2 * t);
+
+
+  /* =======================================================
+     CAMERA
+  ======================================================= */
+
+  camera.position.z =
+    14 -
+    ease * 98;
+
+
+  camera.position.x =
+    Math.sin(
+      t * Math.PI * 2
+    ) * 1.8
+    +
+    mouseX * 1.5;
+
+
+  camera.position.y =
+    1.2
+    +
+    Math.cos(
+      t * Math.PI * 2.5
+    ) * .8
+    -
+    mouseY * .7;
+
+
+  camera.rotation.x =
+    -mouseY * .035;
+
+  camera.rotation.y =
+    -mouseX * .05;
+
+
+  /* =======================================================
+     ROBOT MOVEMENT
+  ======================================================= */
+
+  robot.position.z =
+    -12 -
+    ease * 10;
+
+
+  robot.rotation.y =
+    t * 3.4;
+
+
+  robot.rotation.x =
+    Math.sin(
+      t * 8
+    ) * .12;
+
+
+  /* Robot arm movement */
+
+  arm1.rotation.z =
+    Math.sin(
+      t * 10
+    ) * .45;
+
+
+  arm2.rotation.z =
+    -.7 +
+    Math.cos(
+      t * 9
+    ) * .5;
+
+
+  wrist.rotation.z =
+    .9 +
+    Math.sin(
+      t * 12
+    ) * .6;
+
+
+  /* =======================================================
+     RINGS
+  ======================================================= */
+
+  rings.rotation.z =
+    t * 4;
+
+
+  rings.position.x =
+    Math.sin(
+      t * 9
+    ) * 2;
+
+
+  /* =======================================================
+     INDUSTRIAL NODES
+  ======================================================= */
+
+  nodes.rotation.y =
+    t * .7;
+
+
+  grid.position.z =
+    -30 +
+    Math.sin(
+      t * 2
+    ) * 4;
+
+
+  /* =======================================================
+     PARTICLES
+  ======================================================= */
+
+  particles.rotation.y =
+    t * .25;
+
+
+  /* =======================================================
+     UI ANIMATIONS
+  ======================================================= */
+
+  const heroA =
+    Math.max(
+      0,
+      1 - t * 5
+    );
+
+
+  const c1 =
+    Math.max(
+      0,
+      Math.min(
+        1,
+        (t - .18) * 7
+      )
+    );
+
+
+  const c2 =
+    Math.max(
+      0,
+      Math.min(
+        1,
+        (t - .38) * 7
+      )
+    );
+
+
+  const c3 =
+    Math.max(
+      0,
+      Math.min(
+        1,
+        (t - .61) * 7
+      )
+    );
+
+
+  show(
+    document.querySelector("#hero"),
+    heroA
+  );
+
+
+  show(
+    document.querySelector("#ch1"),
+    c1 *
+    (
+      1 -
+      Math.max(
+        0,
+        (t - .36) * 8
+      )
+    )
+  );
+
+
+  show(
+    document.querySelector("#ch2"),
+    c2 *
+    (
+      1 -
+      Math.max(
+        0,
+        (t - .57) * 8
+      )
+    )
+  );
+
+
+  show(
+    document.querySelector("#ch3"),
+    c3
+  );
+
+
+  show(
+    document.querySelector("#card1"),
+
+    Math.min(
+      1,
+      Math.max(
+        0,
+        (t - .08) * 8
+      )
+    )
+    *
+    (
+      1 -
+      Math.max(
+        0,
+        (t - .38) * 8
+      )
+    )
+  );
+
+
+  show(
+    document.querySelector("#card2"),
+
+    Math.min(
+      1,
+      Math.max(
+        0,
+        (t - .48) * 8
+      )
+    )
+  );
+
+
+  /* =======================================================
+     PROGRESS
+  ======================================================= */
+
+  document.querySelector(
+    "#bar"
+  ).style.height =
+    (
+      t * 100
+    ) + "%";
+
+
+  /* =======================================================
+     BLOOM
+  ======================================================= */
+
+  bloom.strength =
+    1.15 +
+    Math.sin(
+      t * Math.PI
+    ) * .35;
+
+
+  /* =======================================================
+     RENDER
+  ======================================================= */
+
+  composer.render();
+
+}
+
+
+/* =========================================================
+   START
+========================================================= */
+
+tick();
+
+
+/* =========================================================
+   RESIZE
+========================================================= */
+
+addEventListener(
+  "resize",
+  () => {
+
+    camera.aspect =
+      innerWidth /
+      innerHeight;
+
+    camera.updateProjectionMatrix();
+
+
+    renderer.setSize(
+      innerWidth,
+      innerHeight
+    );
+
+
+    composer.setSize(
+      innerWidth,
+      innerHeight
+    );
+
+  }
+);
+
+</script>
+
+</body>
+</html>
