@@ -495,6 +495,34 @@ function pulse(x,z){
   m.rotation.x = -Math.PI/2; m.position.set(x,.05,z); m.userData.t = 0; scene.add(m); pulses.push(m);
 }
 
+/* ---------- distant NEURONIX wordmark (hero backdrop) ---------- */
+const mark = new THREE.Group();
+mark.position.set(-18,16,-78);
+scene.add(mark);
+const markBase = [];
+(async()=>{
+  try{ await document.fonts.load('900 300px Orbitron'); }catch(e){}
+  const W=2400,H=560, cv=document.createElement("canvas"); cv.width=W; cv.height=H;
+  const g=cv.getContext("2d"), word="NEURONIX", gap=34;
+  g.font='900 340px Orbitron, sans-serif'; g.textBaseline="middle";
+  const widths=[...word].map(c=>g.measureText(c).width);
+  const total=widths.reduce((a,b)=>a+b,0)+gap*(word.length-1);
+  let x=(W-total)/2;
+  const grad=g.createLinearGradient(0,0,W,0); grad.addColorStop(0,"#6d3df0"); grad.addColorStop(.5,"#b48bff"); grad.addColorStop(1,"#6d3df0");
+  g.strokeStyle=grad; g.lineWidth=5; g.lineJoin="round"; g.fillStyle="rgba(154,98,255,.07)";
+  g.shadowColor="rgba(154,98,255,.9)"; g.shadowBlur=40;
+  [...word].forEach((c,i)=>{g.strokeText(c,x,H/2);g.fillText(c,x,H/2);x+=widths[i]+gap});
+  const tex=new THREE.CanvasTexture(cv); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=8;
+  // several slightly offset layers give the wordmark depth as the camera moves
+  for(let i=0;i<4;i++){
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(110,110*H/W),
+      new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:0,depthWrite:false,fog:false,toneMapped:false}));
+    m.position.set(i*.5,-i*.35,-i*3.2);
+    markBase.push([m,[.8,.35,.2,.1][i]]); mark.add(m);
+  }
+  mark.lookAt(10,5.5,17);
+})();
+
 /* ---------- camera path (one stop per chapter) ---------- */
 const camPts = [[10,5.5,17],[-12,4.5,13],[4.5,6.5,9],[0,17,19],[0,4,21]].map(a=>new THREE.Vector3(...a));
 const lookPts = [[-3.5,3.5,0],[1,2.5,5],[0,5.2,0],[0,0,3],[0,3,0]].map(a=>new THREE.Vector3(...a));
@@ -591,6 +619,9 @@ function tick(){
   camPos.x += mouse.x*.9; camPos.y += -mouse.y*.5;
   camera.position.copy(camPos); camera.lookAt(look);
 
+  mark.position.x = -18 + mouse.x*-3; mark.position.y = 16 + mouse.y*-1.5;
+  const mv = Math.max(0,1-t*3.2);
+  markBase.forEach(([m,o])=>{m.material.opacity=o*mv});
   solveArm(dt);
   fingerSnap = Math.max(0,fingerSnap-dt*3);
   const open = .28-fingerSnap*.16+Math.sin(time*2)*.01;
